@@ -1,0 +1,13 @@
+[package]
+name = "user-auth-service"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+user-shared = { path = "../shared" }
+axum.workspace = true
+axum-extra.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true

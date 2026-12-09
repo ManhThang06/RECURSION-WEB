@@ -1,0 +1,12 @@
+[package]
+name = "user-quiz-service"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+user-shared = { path = "../shared" }
+axum.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true

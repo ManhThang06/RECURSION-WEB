@@ -1,0 +1,22 @@
+[package]
+name = "admin-services"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+admin-shared = { path = "../shared" }
+admin-auth-service = { path = "../auth-service" }
+admin-team-service = { path = "../team-service" }
+admin-round-service = { path = "../round-service" }
+admin-quiz-service = { path = "../quiz-service" }
+admin-relay-service = { path = "../relay-service" }
+admin-media-service = { path = "../media-service" }
+axum.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+chrono.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+dotenvy.workspace = true

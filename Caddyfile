@@ -1,0 +1,31 @@
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Admin Microservices (Role: admin)
+	handle /api/v1/admin/* {
+		reverse_proxy admin-services:8002
+	}
+
+	# User Microservices (Role: student — REST API)
+	handle /api/v1/* {
+		reverse_proxy user-services:8001
+	}
+
+	# User Microservices (Role: student — WebSocket Realtime)
+	handle /ws/* {
+		reverse_proxy user-services:8001
+	}
+
+	# Static uploaded images (WebP) served directly from Docker volume
+	handle_path /uploads/* {
+		root * /uploads
+		file_server
+		header Cache-Control "public, max-age=31536000, immutable"
+	}
+
+	# TODO: Thay bằng file_server trỏ tới bản build tĩnh của frontend/
+	handle {
+		header Content-Type application/json
+		respond `{"service":"recursion-gateway","status":"ok","user_api":"/api/v1/health","admin_api":"/api/v1/admin/health"}` 200
+	}
+}

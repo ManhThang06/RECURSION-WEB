@@ -2,8 +2,7 @@
 -- Recursion — Cuộc thi tổng hợp kiến thức sinh viên
 -- MySQL 8.0+  |  InnoDB  |  utf8mb4
 -- =====================================================================
-
-CREATE DATABASE IF NOT EXISTS recursion
+CREATE DATABASE IF NOT EXISTS recursion 
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
