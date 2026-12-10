@@ -1,0 +1,78 @@
+.dft-shell { display: flex; flex-direction: column; }
+.dft-shell > main { flex: 1; }
+
+/* Bố cục dọc như standee: logo lục giác → tên cuộc thi → gạch có lục giác → khẩu hiệu cyan → nút. */
+.dft-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(48px, 10vh, 112px) var(--space-4) var(--space-12); }
+.dft-hero > svg { margin-bottom: var(--space-8); filter: drop-shadow(0 12px 32px rgb(3 8 32 / 0.6)); }
+.dft-title { margin: 0; font-size: clamp(44px, 7vw, 88px); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.05; }
+.dft-tagline { max-width: 640px; text-wrap: balance; margin: 0 0 var(--space-8); font: 800 clamp(20px, 2.2vw, 30px)/1.3 var(--font-display); color: var(--color-primary); }
+.dft-sections { margin: 0 var(--space-4); padding-bottom: var(--space-12); }
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+.dft-section { padding-top: var(--space-16); padding-bottom: var(--space-4); }
+.dft-head { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8); }
+.dft-head h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 800; }
+.dft-lead { margin-top: var(--space-6); text-align: center; }
+.dft-hero .cluster { gap: var(--space-3); }
+
+/* Thể lệ: hai cột, mỗi điều một khối kính */
+.dft-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--space-4); margin: 0; }
+.dft-rule { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-glass); backdrop-filter: blur(12px); }
+.dft-rule dt { font: 700 17px/1.3 var(--font-display); margin-bottom: var(--space-2); }
+.dft-rule dd { margin: 0; }
+
+/* Hình ảnh: lưới bất đối xứng, khung cắt chéo góc như các khối trên standee. Ảnh thật thay vào .dft-photo-img (background-image). */
+.dft-gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-4); }
+.dft-photo { display: flex; flex-direction: column; gap: var(--space-2); font-size: 14px; color: var(--color-muted); }
+.dft-photo-img {
+  height: 200px; background: var(--grad-brand) center / cover;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+  opacity: 0.85;
+}
+.dft-photo.p0 { grid-column: span 3; }
+.dft-photo.p1 { grid-column: span 3; }
+.dft-photo.p2, .dft-photo.p3, .dft-photo.p4 { grid-column: span 2; }
+.dft-photo.p1 .dft-photo-img { background: var(--grad-cool) center / cover; }
+.dft-photo.p3 .dft-photo-img { background: var(--grad-cool) center / cover; }
+@media (max-width: 720px) { .dft-gallery { grid-template-columns: 1fr 1fr; } .dft-photo[class] { grid-column: span 1; } .dft-photo.p0 { grid-column: span 2; } }
+
+/* Cuộc thi hiện tại */
+.dft-current { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6); padding: var(--space-8); }
+.dft-current h3 { margin: var(--space-3) 0 var(--space-1); font-size: 26px; font-weight: 800; }
+.dft-current p { margin: 0; }
+
+/* Mốc thời gian: đường ngang nối các lục giác */
+.dft-timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-6); position: relative; }
+.dft-timeline li { position: relative; padding-top: var(--space-8); border-top: 1px solid color-mix(in srgb, var(--color-primary) 55%, transparent); }
+.dft-timeline li::before {
+  content: ''; position: absolute; top: -9px; left: 0; width: 18px; aspect-ratio: 0.866; clip-path: var(--hex-path);
+  background: var(--color-primary);
+}
+.dft-timeline h3 { margin: 0 0 var(--space-1); }
+.dft-timeline p { margin: 0; }
+.dft-date { display: block; margin-bottom: var(--space-2); font: 800 28px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-primary); }
+.dft-timeline li.past { opacity: .6; }
+.dft-timeline li.next::before { background: var(--grad-brand); outline: 2px solid var(--color-primary); }
+
+/* Đếm ngược đến mốc kế tiếp */
+.dft-countdown { padding: var(--space-6) var(--space-8); margin-bottom: var(--space-8); }
+.dft-cd-label { margin: 0 0 var(--space-4); color: var(--color-muted); }
+.dft-cd-label b { color: var(--color-text); }
+.dft-cd-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); max-width: 560px; }
+.dft-cd-cell { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-2); text-align: center; color: var(--color-muted); font-size: 14px; border: 1px solid var(--color-border); border-radius: var(--radius); background: color-mix(in srgb, var(--color-bg) 55%, transparent); }
+.dft-cd-cell b { font: 800 clamp(28px, 6vw, 44px)/1 var(--font-display); color: var(--color-primary); }
+@media (max-width: 720px) {
+  .dft-countdown { padding: var(--space-6) var(--space-4); }
+  .dft-cd-cells { gap: var(--space-2); }
+  .dft-timeline { grid-template-columns: 1fr; gap: 0; }
+  .dft-timeline li { border-top: 0; border-left: 1px solid color-mix(in srgb, var(--color-primary) 55%, transparent); padding: 0 0 var(--space-6) var(--space-6); }
+  .dft-timeline li::before { top: 0; left: -9px; }
+}
+
+/* Footer nhiều cột */
+.dft-foot { display: grid; grid-template-columns: 1fr 1.5fr auto; gap: var(--space-8); align-items: center; width: min(1200px, 100%); margin: 0 auto; text-align: left; text-transform: none; letter-spacing: 0; font: 400 14px/1.6 var(--font-body); }
+.dft-foot p { margin: 0; }
+.dft-foot nav { display: flex; gap: var(--space-6); }
+.dft-foot a { color: var(--color-on-brand); }
+.dft-foot .brand { color: var(--color-on-brand); text-decoration: none; }
+@media (max-width: 720px) { .dft-foot { grid-template-columns: 1fr; gap: var(--space-4); } }

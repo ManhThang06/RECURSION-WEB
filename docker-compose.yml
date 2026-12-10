@@ -96,7 +96,12 @@ services:
       - recursion_net
 
   caddy:
-    image: caddy:2-alpine
+    # Image Caddy kèm bản build tĩnh của frontend (frontend/Dockerfile)
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_DEFAULT_THEME: ${VITE_DEFAULT_THEME:-default}
     container_name: recursion-caddy
     restart: unless-stopped
     depends_on:

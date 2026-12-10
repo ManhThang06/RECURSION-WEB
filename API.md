@@ -1,46 +1,12 @@
 # Recursion — Đề xuất Kiến trúc Microservices & Đặc tả API
 
-Tài liệu này mô tả kiến trúc **microservices tách theo nhóm người dùng** cho hệ thống **Recursion**, bám sát nghiệp vụ trong [CONTEXT.md](./CONTEXT.md), ràng buộc công nghệ trên **VPS 2GB RAM** trong [STACK.md](./STACK.md) và lược đồ dữ liệu trong [database/recursion.sql](./database/recursion.sql).
+Tài liệu này là **nguồn duy nhất cho đặc tả REST/WebSocket** của **Recursion** (hiện trạng code). Nghiệp vụ: [docs/context/](./docs/context/); kiến trúc, quy ước và phân bổ tài nguyên: [docs/context/architecture.md](./docs/context/architecture.md); lược đồ dữ liệu: [database/recursion.sql](./database/recursion.sql). Mục lục chung: [CLAUDE.md](./CLAUDE.md).
 
 ---
 
 ## 1. Kiến trúc tổng quan
 
-Hệ thống tách tầng nghiệp vụ trong `services/` thành **2 microservice độc lập** theo đúng ranh giới quyền hạn của hệ thống:
-- **`services/user-services/`**: Phục vụ **Sinh viên / Thí sinh** (`role = "student"`).
-- **`services/admin-services/`**: Phục vụ **Ban tổ chức / Admin** (`role = "admin"`).
-
-```text
-                        ┌──────────────────────────────────────────────┐
-                        │                  Caddy (HTTPS)               │
-                        │   /                 → Frontend (React tĩnh)  │
-                        │   /uploads/*        → Docker Volume (WebP)   │
-                        │   /api/v1/admin/*   → admin-services (8002)  │
-                        │   /api/v1/*, /ws/*  → user-services  (8001)  │
-                        │   (hoặc qua API Gateway tại backend/)        │
-                        └───────────────┬──────────────┬───────────────┘
-                                        │              │
-                        Docker Internal │              │ Docker Internal
-                                        ▼              ▼
-                        ┌──────────────────┐        ┌──────────────────┐
-                        │  user-services   │        │  admin-services  │
-                        │  (Rust + axum)   │        │  (Rust + axum)   │
-                        │  • Role: student │        │  • Role: admin   │
-                        │  • REST + WS     │        │  • REST + WebP   │
-                        └────────┬─────────┘        └────┬─────────┬───┘
-                                 │                       │         │
-                                 └───────────┬───────────┘         ▼
-                                             ▼            ┌─────────────────┐
-                               ┌────────────────────────┐ │ Docker Volume   │
-                               │ MySQL 8(InnoDB/utf8mb4)│ │ (/uploads)      │
-                               │ database/recursion.sql │ └─────────────────┘
-                               └────────────────────────┘
-```
-
-### Ưu điểm khi tách `user-services` và `admin-services` trên VPS 2GB RAM
-1. **Cách ly bảo mật triệt để**: Luồng đăng nhập, cookie JWT và toàn bộ mã nguồn thao tác quản trị (xem đáp án `is_correct`, `reference_answer`, chấm điểm, upload ảnh, tạo tài khoản) nằm hoàn toàn ở `admin-services`. `user-services` không chứa bất kỳ route quản trị nào.
-2. **Tối ưu tài nguyên 2GB RAM**: Thay vì chạy quá nhiều container nhỏ tốn overhead kết nối DB, 2 binary Rust (`axum` + `sqlx`) tiêu thụ chỉ ~15–30 MB RAM mỗi service, dùng chung 1 instance MySQL 8 bảo toàn toàn vẹn khóa ngoại phức hợp.
-3. **Scale độc lập khi thi**: Trong giờ thi cao điểm, có thể ưu tiên tài nguyên hoặc scale riêng `user-services` mà không ảnh hưởng đến khu vực quản trị `admin-services` (và ngược lại khi BTC chấm bài).
+Sơ đồ, lý do tách `user-services` / `admin-services` và quy ước bảo mật: xem [docs/context/architecture.md](./docs/context/architecture.md).
 
 ---
 
@@ -215,12 +181,6 @@ Base prefix: `/api/v1` và `/ws` (dành cho sinh viên, sẽ được triển kh
 
 ---
 
-## 6. Phân bổ tài nguyên dự kiến (VPS 2GB RAM)
+## 6. Phân bổ tài nguyên
 
-| Container | RAM dự kiến (Idle / Cao điểm) | Ghi chú cấu hình |
-|-----------|-------------------------------|------------------|
-| `mysql` (MySQL 8) | ~400 – 650 MB | `innodb_buffer_pool_size=256M`, charset `utf8mb4` |
-| `caddy` | ~20 – 40 MB | Reverse proxy, auto HTTPS, serve `/uploads/*` & frontend tĩnh |
-| `admin-services` | ~15 – 35 MB | Rust/Axum, xử lý quản trị & nén ảnh WebP |
-| `user-services` | ~20 – 60 MB | Rust/Axum, REST + WebSocket cho thí sinh |
-| Hệ điều hành & Docker overhead | ~300 – 400 MB | Tổng dùng ~0.8 – 1.2 GB, còn dư lớn cho giờ cao điểm |
+Xem [docs/context/architecture.md](./docs/context/architecture.md#phân-bổ-tài-nguyên-dự-kiến-vps-2gb).
