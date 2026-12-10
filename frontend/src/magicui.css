@@ -1,0 +1,7 @@
+/* Tailwind chỉ cho component Magic UI: không preflight, chỉ quét components/magicui và ui/motion.tsx,
+   utilities nằm trong layer nên CSS gốc của dự án (không layer) luôn thắng. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components/magicui";
+@source "./ui/motion.tsx";

@@ -23,9 +23,10 @@
 		header Cache-Control "public, max-age=31536000, immutable"
 	}
 
-	# TODO: Thay bằng file_server trỏ tới bản build tĩnh của frontend/
+	# Frontend (React SPA, build sẵn trong image ở /srv): đường dẫn không phải file thì trả index.html
 	handle {
-		header Content-Type application/json
-		respond `{"service":"recursion-gateway","status":"ok","user_api":"/api/v1/health","admin_api":"/api/v1/admin/health"}` 200
+		root * /srv
+		try_files {path} /index.html
+		file_server
 	}
 }

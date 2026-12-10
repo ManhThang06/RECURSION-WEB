@@ -1,0 +1,93 @@
+/*
+ * Design tokens nền, theo standee ICON: nền navy, nhấn cyan, gradient xanh dương → tím, khối lục giác nhiều lớp.
+ * Bảng màu chốt với chủ dự án (12/2026): #071541 #0B1F63 #075DEB #42D5F5 #7917E8 #FFFFFF.
+ * Trang BTC/giám khảo dùng thẳng các giá trị này. Theme mùa ghi đè `--color-*`/`--font-*` (inline style trên .theme-root);
+ * khai báo lại trên .theme-root để token suy ra (gradient, chữ phụ, đường viền) tính lại theo màu mùa.
+ */
+:root,
+.theme-root {
+  color-scheme: dark;
+
+  --color-bg: #071541; /* Deep Navy */
+  --color-surface: #0b1f63; /* Dark Blue */
+  --color-text: #ffffff; /* 17.6:1 trên nền */
+  --color-primary: #42d5f5; /* Cyan: tiêu đề nhấn, số thứ tự, link, mục đang chọn, focus. 10:1 trên nền */
+  --color-on-primary: #071541;
+  --color-brand-1: #075deb; /* Royal Blue */
+  --color-brand-2: #7917e8; /* Purple */
+  --color-on-brand: #ffffff; /* 5.6:1 trên Royal Blue, 6.8:1 trên Purple */
+  --color-danger: #ff8a9a;
+
+  /* Suy ra */
+  --color-muted: color-mix(in srgb, var(--color-text) 72%, var(--color-bg)); /* 9:1 */
+  --color-border: color-mix(in srgb, var(--color-primary) 22%, transparent); /* viền kính mảnh */
+  --color-field-border: color-mix(in srgb, var(--color-text) 42%, var(--color-bg)); /* viền ô nhập 3.7:1 */
+  --color-glass: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  --grad-brand: linear-gradient(120deg, var(--color-brand-1), var(--color-brand-2));
+  --grad-cool: linear-gradient(160deg, var(--color-primary), var(--color-brand-1));
+  --grad-edge: linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 85%, transparent), color-mix(in srgb, var(--color-brand-2) 75%, transparent));
+
+  --font-display: 'Montserrat', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 18px 40px rgb(3 8 32 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-brand: 0 8px 24px color-mix(in srgb, var(--color-brand-1) 35%, transparent);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 160ms;
+
+  /* Lục giác đỉnh nhọn trên/dưới như standee; dùng với aspect-ratio: 0.866 */
+  --hex-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+body, .theme-root {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0 0 var(--space-3); text-wrap: balance; }
+h1 { font-size: clamp(28px, 2vw + 18px, 40px); font-weight: 800; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0 0 var(--space-3); }
+
+a { color: var(--color-primary); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--color-primary) 35%, transparent); }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+.spacer { flex: 1; }
+.muted { color: var(--color-muted); }
+.text-2 { color: var(--color-muted); }
+.accent { color: var(--color-primary); }
+.mono { font-variant-numeric: tabular-nums; }
+.center { text-align: center; padding: var(--space-8); }
+.error { color: var(--color-danger); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

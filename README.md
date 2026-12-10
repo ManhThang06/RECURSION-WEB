@@ -6,8 +6,8 @@ Website phục vụ cuộc thi tổng hợp kiến thức dành cho sinh viên (
 
 ```text
 Recursion_Web/
-├── frontend/                       # Ứng dụng giao diện người dùng (React + Vite + TypeScript)
-├── backend/                        # API Gateway / BFF (tùy chọn, mở rộng khi cần điều phối chung)
+├── frontend/                       # Giao diện React + Vite + TypeScript (skeleton, xem mục "Chạy frontend")
+├── backend/                        # (chưa có, tùy chọn) API Gateway / BFF
 ├── services/                       # Các microservices nghiệp vụ (Rust + axum + sqlx)
 │   ├── user-services/              # Nhóm service phục vụ sinh viên (role: student, port 8001)
 │   │   ├── shared/                 # Config, error, response, StudentUser JWT/Argon2, RelayHub
@@ -31,16 +31,26 @@ Recursion_Web/
 ├── docker-compose.yml              # Chạy toàn bộ stack (MySQL 8, user-services, admin-services, Caddy)
 ├── Caddyfile                       # Reverse proxy, auto HTTPS và serve /uploads
 ├── .env.example                    # Mẫu biến môi trường cho Docker Compose
-├── CONTEXT.md                      # Ngữ cảnh và yêu cầu nghiệp vụ hệ thống
-├── STACK.md                        # Ràng buộc công nghệ và kiến trúc triển khai
-├── API.md                          # Kiến trúc microservices và đặc tả API
+├── docs/context/                   # Ngữ cảnh dự án: mục tiêu, hiện trạng, việc chưa chốt
+├── CLAUDE.md                       # Mục lục tài liệu, điểm vào cho người mới và công cụ AI
+├── AGENTS.md                       # Trỏ các công cụ AI khác về CLAUDE.md
+├── CONTEXT.md, STACK.md            # (đã chuyển vào docs/context/, chỉ còn link)
+├── API.md                          # Đặc tả REST API / WebSocket
 └── README.md                       # Tổng quan dự án và hướng dẫn chạy
 ```
 
 ## Các file tài liệu (`.md`)
 
+Mỗi chủ đề có đúng một file nguồn. Bắt đầu từ **[CLAUDE.md](./CLAUDE.md)** (mục lục, dùng chung cho người và công cụ AI).
+
 | File | Công dụng |
 |------|-----------|
+| [CLAUDE.md](./CLAUDE.md) | Mục lục tài liệu và quy tắc làm việc trong repo. |
+| [docs/context/](./docs/context/) | Mục tiêu và hiện trạng theo chủ đề: tổng quan, phân quyền, luồng thi, chống gian lận, chấm điểm, mùa thi/theme, dữ liệu, kiến trúc, việc chưa chốt. |
+| [API.md](./API.md) | Đặc tả đầy đủ REST API / WebSocket. |
+| [README.md](./README.md) | Cấu trúc thư mục và hướng dẫn khởi chạy bằng Docker. |
+
+------|-----------|
 | [CONTEXT.md](./CONTEXT.md) | Mô tả tổng quan cuộc thi, phân quyền BTC/sinh viên, luồng nghiệp vụ, mô hình dữ liệu và các giả định cần chốt. |
 | [STACK.md](./STACK.md) | Quy định ràng buộc công nghệ (Rust/axum, React/Vite, MySQL 8, Caddy, Docker Compose trên VPS 2GB RAM) và quy ước bảo mật. |
 | [API.md](./API.md) | Kiến trúc microservices (`user-services`, `admin-services`) và đặc tả đầy đủ REST API / WebSocket. |
@@ -105,7 +115,24 @@ curl -i -c student_cookies.txt -X POST http://localhost/api/v1/auth/login \
 curl -b student_cookies.txt http://localhost/api/v1/auth/me
 ```
 
-### 5. Xem log & Dừng hệ thống
+### 5. Chạy frontend khi phát triển
+Cần Node.js 22+. Chạy backend trước (`docker compose up -d mysql user-services admin-services`), rồi:
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173, proxy /api và /ws sang 8001/8002 giống Caddy
+npm run build    # kiểm tra kiểu + build
+npm run lint
+```
+
+- Thí sinh đăng nhập ở `/login`, BTC ở `/admin/login`.
+- Xem giao diện không cần backend: `npm run mock` (dữ liệu giả trong `frontend/src/mocks/handlers.ts`). Đăng nhập bằng thông tin bất kỳ; ở `/admin/login` gõ tên `grader` để vào vai giám khảo. Chuyển vai nhanh: `?as=student|admin|grader`.
+- Xem trước theme mùa: thêm `?theme=<theme_key>`, ví dụ `http://localhost:5173/login?theme=sample-season`.
+- Thêm mùa mới: sao chép `frontend/src/themes/sample-season/` thành `frontend/src/themes/<theme_key>/` rồi sửa; không cần sửa code lõi.
+- Khi chạy `docker compose up --build`, image `caddy` được build từ `frontend/Dockerfile` và phục vụ frontend tại `/`.
+
+### 6. Xem log & Dừng hệ thống
 ```bash
 # Xem log realtime
 docker compose logs -f user-services admin-services
